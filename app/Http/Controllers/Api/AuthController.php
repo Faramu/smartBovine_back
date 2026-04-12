@@ -47,49 +47,51 @@ class AuthController extends Controller
 
     // Di App\Http\Controllers\Api\AuthController.php (Atau buat WebAuthController)
 
-public function showRegisterForm() {
-    return view('auth.register');
-}
-
-public function webRegister(Request $request) {
-    $request->validate([
-        'nama_lengkap' => 'required',
-        'email' => 'required|email|unique:peternaks',
-        'password' => 'required|min:6',
-    ]);
-
-    Peternak::create([
-        'nama_lengkap' => $request->nama_lengkap,
-        'email' => $request->email,
-        'password' => Hash::make($request->password),
-    ]);
-
-    return redirect()->back()->with('success', 'Akun berhasil dibuat! Silakan login di aplikasi mobile.');
-}
-
-public function login(Request $request)
-{
-    $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-    ]);
-
-    $peternak = Peternak::where('email', $request->email)->first();
-
-    if (!$peternak || !Hash::check($request->password, $peternak->password)) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Email atau Password salah!'
-        ], 401);
+    public function showRegisterForm()
+    {
+        return view('auth.register');
     }
 
-    $token = $peternak->createToken('auth_token')->plainTextToken;
+    public function webRegister(Request $request)
+    {
+        $request->validate([
+            'nama_lengkap' => 'required',
+            'email' => 'required|email|unique:peternaks',
+            'password' => 'required|min:6',
+        ]);
 
-    return response()->json([
-        'success' => true,
-        'message' => 'Login Berhasil',
-        'token' => $token,
-        'data' => $peternak
-    ]);
-}
+        Peternak::create([
+            'nama_lengkap' => $request->nama_lengkap,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+        ]);
+
+        return redirect()->back()->with('success', 'Akun berhasil dibuat! Silakan login di aplikasi mobile.');
+    }
+
+    public function login(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        $peternak = Peternak::where('email', $request->email)->first();
+
+        if (!$peternak || !Hash::check($request->password, $peternak->password)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Email atau Password salah!'
+            ], 401);
+        }
+
+        $token = $peternak->createToken('auth_token')->plainTextToken;
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Login Berhasil',
+            'token' => $token,
+            'data' => $peternak
+        ]);
+    }
 }
