@@ -56,14 +56,12 @@ public function history(Request $request)
 
     $rawData = $query->get();
 
-    // Logika Rata-rata per 10 data (Chunking)
-    // 200 data / 10 = 20 titik di grafik
-    $groupedData = $rawData->chunk(10)->map(function ($chunk) {
+    // Murni tanpa perataan (rata-rata/chunking) agar nilai Max/Min asli (Puncak Beban) terbaca langsung oleh Flutter
+    $groupedData = $rawData->map(function ($item) {
         return [
-            'suhu' => round($chunk->avg('suhu'), 1),
-            'suhu_lingkungan' => round($chunk->avg('suhu_lingkungan'), 1),
-            // Ambil waktu dari data tengah atau terbaru dalam chunk tersebut
-            'created_at' => $chunk->first()->created_at,
+            'suhu' => round($item->suhu, 1),
+            'suhu_lingkungan' => round($item->suhu_lingkungan, 1),
+            'created_at' => $item->created_at,
         ];
     })->values();
 
