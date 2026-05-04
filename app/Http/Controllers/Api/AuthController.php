@@ -29,7 +29,7 @@ class AuthController extends Controller
         // 2. Simpan ke Database
         $peternak = Peternak::create([
             'nama_lengkap' => $request->nama_lengkap,
-            'email' => $request->username,
+            'email' => $request->email,
             'password' => Hash::make($request->password), // Enkripsi password
         ]);
 

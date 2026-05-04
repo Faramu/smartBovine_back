@@ -14,6 +14,7 @@ class Data1 extends Model
 
     // Kolom mana saja yang boleh diisi
     protected $fillable = [
+        'id_perangkat',
         'suhu',
         'suhu_lingkungan',
         'acc_x',
