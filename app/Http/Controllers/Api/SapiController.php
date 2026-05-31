@@ -129,17 +129,25 @@ class SapiController extends Controller
 
         $rawData = $query->get();
 
-        $aktivitasData = $rawData->map(function ($item) {
-            // Logika sederhana penentuan aktivitas berdasarkan varians akselerometer (atau batas tertentu)
-            // Di sini kita asumsikan jika nilai akselerasi X atau Y atau Z melebihi threshold tertentu, maka dia bergerak
-            // Misalnya rentang akselerasi wajar saat diam adalah sekitar 9.8 (gravitasi) di salah satu axis dan 0 di lainnya.
-            // Untuk sederhananya, kita gunakan nilai absolut yang mencolok:
-            $isBergerak = abs($item->acc_x) > 2 || abs($item->acc_y) > 2 || abs($item->acc_z) > 12;
-            $aktivitas = $isBergerak ? 'Bergerak Aktif' : 'Aman (Diam)';
+        // Kelompokkan data per 1 menit agar lebih ringan di frontend
+        $groupedData = $rawData->groupBy(function ($item) {
+            return \Carbon\Carbon::parse($item->created_at)->format('Y-m-d H:i');
+        });
+
+        $aktivitasData = $groupedData->map(function ($items, $minute) {
+            $isActive = false;
+            foreach ($items as $item) {
+                $acc_magnitude = sqrt(pow($item->acc_x, 2) + pow($item->acc_y, 2) + pow($item->acc_z, 2));
+                // Logika AI: Jika magnitude jauh dari gravitasi bumi (9.8), berarti ada pergerakan
+                if ($acc_magnitude > 12.0 || $acc_magnitude < 7.0) {
+                    $isActive = true;
+                    break; // Cukup 1 gerakan terdeteksi dalam 1 menit tersebut
+                }
+            }
 
             return [
-                'waktu' => $item->created_at,
-                'aktivitas' => $aktivitas,
+                'waktu' => $minute . ':00',
+                'aktivitas' => $isActive ? 'Aktif/Berjalan' : 'Diam',
             ];
         })->values();
 
